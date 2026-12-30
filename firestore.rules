@@ -1,0 +1,151 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 0. Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ==================== Primitive Helpers ====================
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isOwnerUid(ownerId) {
+      return isSignedIn() && ownerId == request.auth.uid;
+    }
+
+    function isShortString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidBrandKit(data) {
+      return data.keys().hasAll([
+        'ownerId',
+        'brandName',
+        'tagline',
+        'industry',
+        'positioningStatement',
+        'brandArchetype',
+        'language',
+        'source',
+        'concepts',
+        'philosophy',
+        'colorPalette',
+        'typography',
+        'designerBrief',
+        'previewSettings',
+        'mockupProfile',
+        'pdfOptions',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'ownerId',
+        'brandName',
+        'tagline',
+        'industry',
+        'positioningStatement',
+        'brandArchetype',
+        'language',
+        'source',
+        'concepts',
+        'philosophy',
+        'colorPalette',
+        'typography',
+        'designerBrief',
+        'previewSettings',
+        'mockupProfile',
+        'pdfOptions',
+        'createdAt',
+        'updatedAt'
+      ])
+      && isValidId(data.ownerId)
+      && data.ownerId == request.auth.uid
+      && isShortString(data.brandName, 1, 120)
+      && isShortString(data.tagline, 0, 240)
+      && isShortString(data.industry, 0, 160)
+      && isShortString(data.positioningStatement, 0, 1500)
+      && isShortString(data.brandArchetype, 0, 160)
+      && data.language in ['id', 'en']
+      && data.source in ['template', 'ai']
+      && data.concepts is list && data.concepts.size() >= 1 && data.concepts.size() <= 5
+      && data.concepts[0] is map
+      && data.colorPalette is list && data.colorPalette.size() >= 1 && data.colorPalette.size() <= 8
+      && data.colorPalette[0] is map
+      && data.philosophy is map && data.philosophy.keys().size() <= 10
+      && data.typography is map && data.typography.keys().size() <= 12
+      && data.designerBrief is map && data.designerBrief.keys().size() <= 20
+      && data.previewSettings is map && data.previewSettings.keys().size() <= 24
+      && data.mockupProfile is map && data.mockupProfile.keys().size() <= 12
+      && data.pdfOptions is map && data.pdfOptions.keys().size() <= 16
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    // ==================== Collections ====================
+    match /brandKits/{brandKitId} {
+      // Single-document read strictly restricted to owner (isolates mockupProfile PII)
+      allow get: if isSignedIn()
+        && isValidId(brandKitId)
+        && existing().ownerId == request.auth.uid;
+
+      // List queries strictly enforced against resource.data.ownerId
+      allow list: if isSignedIn()
+        && resource.data.ownerId == request.auth.uid;
+
+      // Create: auth + valid ID + strict schema + owner match + server timestamps
+      allow create: if isSignedIn()
+        && isValidId(brandKitId)
+        && isValidBrandKit(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      // Update: validation helper wraps entire logic + action-based affectedKeys + immutable owner/createdAt
+      allow update: if isSignedIn()
+        && isValidId(brandKitId)
+        && isValidBrandKit(incoming())
+        && isOwnerUid(existing().ownerId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'brandName',
+            'tagline',
+            'industry',
+            'positioningStatement',
+            'brandArchetype',
+            'language',
+            'concepts',
+            'philosophy',
+            'colorPalette',
+            'typography',
+            'designerBrief',
+            'previewSettings',
+            'mockupProfile',
+            'pdfOptions',
+            'updatedAt'
+          ])
+        );
+
+      // Delete: owner only
+      allow delete: if isSignedIn()
+        && isValidId(brandKitId)
+        && isOwnerUid(existing().ownerId);
+    }
+  }
+}

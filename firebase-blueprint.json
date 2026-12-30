@@ -1,0 +1,124 @@
+{
+  "entities": {
+    "BrandKit": {
+      "title": "BrandKit",
+      "description": "Cloud-synced brand identity kit owned by a single authenticated designer account, including vector logo concepts, philosophy, color palette, typography, designer brief, SVG preview tweaks, editable mockup contact info, and PDF export preferences.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the user who owns this brand kit.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "brandName": {
+          "type": "string",
+          "description": "Display name of the brand.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "tagline": {
+          "type": "string",
+          "description": "Short brand tagline.",
+          "maxLength": 240
+        },
+        "industry": {
+          "type": "string",
+          "description": "Industry or sector.",
+          "maxLength": 160
+        },
+        "positioningStatement": {
+          "type": "string",
+          "description": "Concise positioning statement.",
+          "maxLength": 1500
+        },
+        "brandArchetype": {
+          "type": "string",
+          "description": "Brand archetype summary.",
+          "maxLength": 160
+        },
+        "language": {
+          "type": "string",
+          "description": "Brief language code.",
+          "enum": ["id", "en"]
+        },
+        "source": {
+          "type": "string",
+          "description": "Origin of the brand kit.",
+          "enum": ["template", "ai"]
+        },
+        "concepts": {
+          "type": "array",
+          "description": "Up to 5 vector logo concepts with SVG inner markup and rationale."
+        },
+        "philosophy": {
+          "type": "object",
+          "description": "Logo philosophy headline, narrative, emotional core, symbol breakdown, and tagline alternatives."
+        },
+        "colorPalette": {
+          "type": "array",
+          "description": "Harmonious brand color palette swatches (1 to 8 colors)."
+        },
+        "typography": {
+          "type": "object",
+          "description": "Display and body typography specification."
+        },
+        "designerBrief": {
+          "type": "object",
+          "description": "Structured designer brief including objectives, rules, do/don'ts, deliverables, and production notes."
+        },
+        "previewSettings": {
+          "type": "object",
+          "description": "Live SVG transform tweaks (rotation, strokeScale, markPadding, lockup, font, spacing, surface)."
+        },
+        "mockupProfile": {
+          "type": "object",
+          "description": "Editable contact info and social handle displayed in live mockups."
+        },
+        "pdfOptions": {
+          "type": "object",
+          "description": "Customizable Brand Book PDF export preferences (cover theme, agency credit, client name, version, section toggles)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable server timestamp set when the brand kit is first saved."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp updated on every save."
+        }
+      },
+      "required": [
+        "ownerId",
+        "brandName",
+        "tagline",
+        "industry",
+        "positioningStatement",
+        "brandArchetype",
+        "language",
+        "source",
+        "concepts",
+        "philosophy",
+        "colorPalette",
+        "typography",
+        "designerBrief",
+        "previewSettings",
+        "mockupProfile",
+        "pdfOptions",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/brandKits/{brandKitId}": {
+      "schema": {
+        "$ref": "#/entities/BrandKit"
+      },
+      "description": "Private cloud-synced brand identity kits strictly scoped to resource.data.ownerId == request.auth.uid."
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Bentuk — Logo & Brand Brief Generator",
+  "description": "Generator logo vektor, filosofi brand, palet warna, dan brief desainer lengkap dengan pratinjau langsung dan ekspor PDF otomatis.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
