@@ -8,7 +8,7 @@ export type StudioTab = "studio" | "preview" | "brief" | "history";
 
 export type BrandLanguage = "id" | "en";
 
-export type StudioTheme = "light" | "wolverine" | "lantern";
+export type StudioTheme = "light" | "wolverine" | "lantern" | "yellow";
 
 export type PdfCoverStyle = "minimal" | "dark" | "brand";
 
@@ -147,6 +147,16 @@ export interface BrandSystem {
   pdfOptions?: PdfExportOptions;
 }
 
+export interface ReferenceImageAsset {
+  dataUrl: string;
+  mimeType: "image/png" | "image/jpeg" | "image/webp";
+  base64Data: string;
+  fileName: string;
+  sizeBytes: number;
+  width: number;
+  height: number;
+}
+
 export interface GeneratorFormInput {
   brandName: string;
   tagline: string;
@@ -157,6 +167,7 @@ export interface GeneratorFormInput {
   paletteMood: string;
   language: BrandLanguage;
   notes: string;
+  referenceImage?: ReferenceImageAsset | null;
 }
 
 export function createDefaultMockupProfile(brand: Pick<BrandSystem, "brandName" | "tagline" | "industry">): MockupProfile {
@@ -216,6 +227,7 @@ export const LOGO_STYLES = [
 export const PALETTE_MOODS = [
   "Yellow Wolverine (Kuning & Karbon)",
   "Green Lantern (Zamrud & Kosmik)",
+  "Yellow (Kuning Cerah & Karbon)",
   "Modern Korporat",
   "Elegan & Monokrom",
   "Hangat & Organik",

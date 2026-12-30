@@ -255,7 +255,7 @@ const refinedConceptSchema = {
 
 async function startServer() {
   const app = express();
-  app.use(express.json({ limit: "2mb" }));
+  app.use(express.json({ limit: "8mb" }));
 
   app.post("/api/generate-brand", async (req, res) => {
     try {
@@ -269,10 +269,37 @@ async function startServer() {
         paletteMood = "Modern Korporat",
         language = "id",
         notes = "",
+        referenceImage = null,
       } = req.body ?? {};
 
       if (!brandName || typeof brandName !== "string" || brandName.trim().length < 2) {
         return res.status(400).json({ error: "Nama brand wajib diisi (minimal 2 karakter)." });
+      }
+
+      const allowedMimeTypes = new Set(["image/png", "image/jpeg", "image/webp"]);
+      let validatedRef: { mimeType: string; data: string; fileName: string } | null = null;
+      if (referenceImage !== null && referenceImage !== undefined) {
+        if (
+          typeof referenceImage !== "object" ||
+          typeof referenceImage.mimeType !== "string" ||
+          !allowedMimeTypes.has(referenceImage.mimeType) ||
+          typeof referenceImage.data !== "string" ||
+          referenceImage.data.trim().length < 20 ||
+          referenceImage.data.length > 6_000_000 ||
+          !/^[A-Za-z0-9+/=]+$/.test(referenceImage.data.trim())
+        ) {
+          return res.status(400).json({
+            error: "File sketsa/bahan logo tidak valid. Gunakan gambar PNG, JPG, atau WEBP (maks 4 MB setelah kompresi).",
+          });
+        }
+        validatedRef = {
+          mimeType: referenceImage.mimeType,
+          data: referenceImage.data.trim(),
+          fileName:
+            typeof referenceImage.fileName === "string"
+              ? referenceImage.fileName.slice(0, 120)
+              : "sketsa-logo",
+        };
       }
 
       const ai = getGeminiClient();
@@ -299,6 +326,15 @@ COLOR PALETTE RULES:
 
 ${langInstruction}`;
 
+      const refInstruction = validatedRef
+        ? `\n\nREFERENCE SKETCH / LOGO ASSET ATTACHED (${validatedRef.fileName}):
+- Carefully examine the attached sketch or reference image (its silhouette, geometry, core motif, visual tension, negative space, and proportions).
+- Concept 1 MUST be a clean, faithful Swiss-geometric vector interpretation of the attached sketch/reference.
+- Concept 2 should be a simplified, sharper minimal evolution inspired by the key shape in the image.
+- Concept 3 should be a fresh contemporary alternative honoring the same conceptual spirit.
+- Reference the visual elements you adapted from the uploaded sketch/asset inside philosophy.symbolBreakdown and designerBrief.visualDirection.`
+        : "";
+
       const userPrompt = `Brand Name: ${brandName.trim()}
 Tagline: ${tagline.trim() || "(Buat rekomendasi tagline yang kuat & singkat)"}
 Industry / Sector: ${industry.trim() || "Kreatif & Teknologi"}
@@ -306,13 +342,27 @@ Core Values / Keywords: ${values.trim() || "Presisi, Autentik, Visioner"}
 Target Audience: ${audience.trim() || "Profesional modern & pengambil keputusan"}
 Preferred Logo Direction: ${logoStyle}
 Palette Mood: ${paletteMood}
-Additional Designer Notes: ${notes.trim() || "Tidak ada catatan tambahan."}
+Additional Designer Notes: ${notes.trim() || "Tidak ada catatan tambahan."}${refInstruction}
 
 Return 3 distinct concepts with memorable titles, deep symbolic philosophy (3-4 symbolBreakdown items), exact 5-color palette, font pairing (chosen strictly from the allowed list), and comprehensive designer brief (4 Do's, 4 Don'ts, 4-5 deliverable rows).`;
 
+      const interactionInput = validatedRef
+        ? [
+            {
+              type: "image" as const,
+              mime_type: validatedRef.mimeType,
+              data: validatedRef.data,
+            },
+            {
+              type: "text" as const,
+              text: userPrompt,
+            },
+          ]
+        : userPrompt;
+
       const interaction = await ai.interactions.create({
-        model: "gemini-helium",
-        input: userPrompt,
+        model: "gemini-3.5-flash-lite",
+        input: interactionInput,
         system_instruction: systemInstruction,
         store: false,
         response_format: {
@@ -358,7 +408,7 @@ Return 3 distinct concepts with memorable titles, deep symbolic philosophy (3-4 
           : "Tulis title, styleLabel, summary, geometryRationale, dan keyTraits dalam Bahasa Indonesia profesional.";
 
       const interaction = await ai.interactions.create({
-        model: "gemini-helium",
+        model: "gemini-3.5-flash-lite",
         input: `Brand Name: ${brandName}
 Industry: ${industry}
 Current Concept Title: ${currentTitle}
@@ -391,6 +441,33 @@ Produce a refined, cleaner, sharper vector SVG logo concept fulfilling the revis
       return res.status(status).json({ error: message });
     }
   });
+
+  // Always return JSON (never HTML) for API body-parser or unexpected errors
+  app.use(
+    "/api",
+    (
+      err: { status?: number; type?: string; message?: string },
+      _req: express.Request,
+      res: express.Response,
+      _next: express.NextFunction
+    ) => {
+      if (err?.type === "entity.too.large" || err?.status === 413) {
+        return res.status(413).json({
+          error:
+            "Ukuran gambar sketsa terlalu besar. Silakan potong (Crop) atau gunakan gambar yang lebih ringan.",
+        });
+      }
+      if (err instanceof SyntaxError || err?.status === 400) {
+        return res.status(400).json({
+          error: "Format permintaan JSON tidak valid.",
+        });
+      }
+      console.error("[api middleware error]", err);
+      return res.status(err?.status || 500).json({
+        error: err?.message || "Terjadi kesalahan pada server API.",
+      });
+    }
+  );
 
   if (!isProduction) {
     const { createServer: createViteServer } = await import("vite");

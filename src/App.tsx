@@ -44,7 +44,7 @@ const STORAGE_KEY_THEME = "bentuk_studio_theme_v1";
 function loadStudioTheme(): StudioTheme {
   try {
     const raw = localStorage.getItem(STORAGE_KEY_THEME);
-    if (raw === "light" || raw === "wolverine" || raw === "lantern") return raw;
+    if (raw === "light" || raw === "wolverine" || raw === "lantern" || raw === "yellow") return raw;
   } catch {
     // ignore
   }
@@ -473,16 +473,53 @@ export default function App() {
     }
   };
 
+  const safeParseJsonResponse = async (res: Response, fallbackError: string) => {
+    const raw = await res.text();
+    try {
+      return raw ? JSON.parse(raw) : {};
+    } catch {
+      if (res.status === 413) {
+        throw new Error(
+          "Ukuran gambar sketsa terlalu besar untuk dikirim. Coba Crop atau gunakan file lebih kecil."
+        );
+      }
+      if (res.status === 504 || res.status === 408) {
+        throw new Error(
+          "Permintaan melebihi batas waktu server. Silakan coba lagi."
+        );
+      }
+      throw new Error(
+        raw.trim().startsWith("<")
+          ? `${fallbackError} (server mengembalikan HTTP ${res.status}). Silakan coba lagi.`
+          : fallbackError
+      );
+    }
+  };
+
   const handleGenerate = async () => {
     setGenError(null);
     setIsGenerating(true);
     try {
+      const { referenceImage, ...textFields } = form;
+      const payload = {
+        ...textFields,
+        referenceImage: referenceImage
+          ? {
+              mimeType: referenceImage.mimeType,
+              data: referenceImage.base64Data,
+              fileName: referenceImage.fileName,
+            }
+          : null,
+      };
       const res = await fetch("/api/generate-brand", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
+        body: JSON.stringify(payload),
       });
-      const data = await res.json();
+      const data = await safeParseJsonResponse(
+        res,
+        "Gagal menghubungi server generator."
+      );
       if (!res.ok) {
         throw new Error(data?.error || "Gagal menghubungi server generator.");
       }
@@ -553,7 +590,10 @@ export default function App() {
           language: activeBrand.language,
         }),
       });
-      const data = await res.json();
+      const data = await safeParseJsonResponse(
+        res,
+        "Gagal merevisi simbol logo."
+      );
       if (!res.ok) {
         throw new Error(data?.error || "Gagal merevisi simbol logo.");
       }
@@ -676,7 +716,7 @@ export default function App() {
           <img
             src="/assets/aistudio/logo-radena-header.png"
             alt="Radena Digital"
-            className="h-7 sm:h-8 w-auto object-contain shrink-0"
+            className="header-brand-logo h-7 sm:h-8 w-auto object-contain shrink-0 transition-[filter]"
           />
           <span
             className="hidden md:block h-5 w-px bg-[var(--chrome-line)]"
@@ -839,7 +879,7 @@ export default function App() {
                   }`}
                 >
                   <span
-                    className="h-2.5 w-2.5 rounded-full border border-white/25"
+                    className="h-2.5 w-2.5 rounded-full border border-black/20 ring-1 ring-white/25"
                     style={{ backgroundColor: t.swatchPrimary }}
                   />
                   {t.shortLabel}

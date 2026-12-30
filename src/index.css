@@ -30,10 +30,28 @@
   --chrome-accent: #1d4ed8;
   --chrome-accent-hover: #1e40af;
   --chrome-accent-ink: #ffffff;
+
+  /* Left Sidebar Panel — follows active theme */
+  --side-bg: #ffffff;
+  --side-bg-image: none;
+  --side-muted-bg: #f1f5f9;
+  --side-input-bg: #f8fafc;
+  --side-ink: #0f172a;
+  --side-ink-secondary: #334155;
+  --side-ink-muted: #64748b;
+  --side-line: #e2e8f0;
+  --side-line-strong: #cbd5e1;
+  --side-accent: #1d4ed8;
+  --side-accent-hover: #1e40af;
+  --side-accent-ink: #ffffff;
+  --side-accent-soft: rgba(29, 78, 216, 0.1);
+  --side-field-bg: #ffffff;
+  --side-field-border: #cbd5e1;
+  --side-scroll: #cbd5e1;
+  --side-scroll-hover: #94a3b8;
 }
 
 [data-theme="wolverine"] {
-  /* Theme strictly scopes to header & footer chrome */
   --chrome-bg: #141410;
   --chrome-ink: #faf7e8;
   --chrome-muted: #c2ba96;
@@ -41,10 +59,27 @@
   --chrome-accent: #facc15;
   --chrome-accent-hover: #eab308;
   --chrome-accent-ink: #11110b;
+
+  --side-bg: #141410;
+  --side-bg-image: linear-gradient(180deg, #1d1c14 0%, #141410 35%, #0e0e0a 100%);
+  --side-muted-bg: #1c1b14;
+  --side-input-bg: rgba(250, 204, 21, 0.08);
+  --side-ink: #faf7e8;
+  --side-ink-secondary: #efe9cb;
+  --side-ink-muted: #bfb791;
+  --side-line: rgba(250, 204, 21, 0.2);
+  --side-line-strong: rgba(250, 204, 21, 0.45);
+  --side-accent: #facc15;
+  --side-accent-hover: #eab308;
+  --side-accent-ink: #11110b;
+  --side-accent-soft: rgba(250, 204, 21, 0.16);
+  --side-field-bg: #ffffff;
+  --side-field-border: rgba(255, 255, 255, 0.4);
+  --side-scroll: rgba(250, 204, 21, 0.28);
+  --side-scroll-hover: rgba(250, 204, 21, 0.5);
 }
 
 [data-theme="lantern"] {
-  /* Theme strictly scopes to header & footer chrome */
   --chrome-bg: #071a12;
   --chrome-ink: #ecfdf5;
   --chrome-muted: #8bc2a7;
@@ -52,6 +87,57 @@
   --chrome-accent: #10b981;
   --chrome-accent-hover: #34d399;
   --chrome-accent-ink: #041d14;
+
+  --side-bg: #071a12;
+  --side-bg-image: linear-gradient(180deg, #0b261a 0%, #071a12 35%, #04110b 100%);
+  --side-muted-bg: #0b2419;
+  --side-input-bg: rgba(16, 185, 129, 0.1);
+  --side-ink: #ecfdf5;
+  --side-ink-secondary: #d1fae5;
+  --side-ink-muted: #8ec5aa;
+  --side-line: rgba(52, 211, 153, 0.2);
+  --side-line-strong: rgba(52, 211, 153, 0.45);
+  --side-accent: #10b981;
+  --side-accent-hover: #34d399;
+  --side-accent-ink: #041d14;
+  --side-accent-soft: rgba(16, 185, 129, 0.2);
+  --side-field-bg: #ffffff;
+  --side-field-border: rgba(255, 255, 255, 0.4);
+  --side-scroll: rgba(52, 211, 153, 0.28);
+  --side-scroll-hover: rgba(52, 211, 153, 0.5);
+}
+
+[data-theme="yellow"] {
+  --chrome-bg: #facc15;
+  --chrome-ink: #141410;
+  --chrome-muted: #452c07;
+  --chrome-line: rgba(20, 20, 16, 0.16);
+  --chrome-accent: #141410;
+  --chrome-accent-hover: #292524;
+  --chrome-accent-ink: #facc15;
+
+  --side-bg: #facc15;
+  --side-bg-image: linear-gradient(180deg, #fde047 0%, #facc15 45%, #eab308 100%);
+  --side-muted-bg: rgba(20, 20, 16, 0.08);
+  --side-input-bg: rgba(20, 20, 16, 0.07);
+  --side-ink: #141410;
+  --side-ink-secondary: #291c05;
+  --side-ink-muted: #4d3209;
+  --side-line: rgba(20, 20, 16, 0.16);
+  --side-line-strong: rgba(20, 20, 16, 0.38);
+  --side-accent: #141410;
+  --side-accent-hover: #292524;
+  --side-accent-ink: #fde047;
+  --side-accent-soft: rgba(20, 20, 16, 0.12);
+  --side-field-bg: #ffffff;
+  --side-field-border: rgba(20, 20, 16, 0.22);
+  --side-scroll: rgba(20, 20, 16, 0.22);
+  --side-scroll-hover: rgba(20, 20, 16, 0.42);
+}
+
+[data-theme="yellow"] .header-brand-logo {
+  filter: drop-shadow(0 0 1px rgba(20, 20, 16, 0.85))
+    drop-shadow(0 1px 2px rgba(20, 20, 16, 0.45));
 }
 
 html,
@@ -123,3 +209,28 @@ h3,
 .studio-scroll::-webkit-scrollbar-thumb:hover {
   background: var(--ink-muted);
 }
+
+/* Left sidebar (GeneratorPanel) follows active header/footer theme */
+.sidebar-themed {
+  --surface: var(--side-bg);
+  --surface-muted: var(--side-muted-bg);
+  --input-bg: var(--side-input-bg);
+  --ink: var(--side-ink);
+  --ink-secondary: var(--side-ink-secondary);
+  --ink-muted: var(--side-ink-muted);
+  --line: var(--side-line);
+  --line-strong: var(--side-line-strong);
+  --accent: var(--side-accent);
+  --accent-hover: var(--side-accent-hover);
+  --accent-ink: var(--side-accent-ink);
+  --accent-soft: var(--side-accent-soft);
+  background-image: var(--side-bg-image);
+}
+
+.sidebar-themed .studio-scroll::-webkit-scrollbar-thumb {
+  background: var(--side-scroll);
+}
+.sidebar-themed .studio-scroll::-webkit-scrollbar-thumb:hover {
+  background: var(--side-scroll-hover);
+}
+
